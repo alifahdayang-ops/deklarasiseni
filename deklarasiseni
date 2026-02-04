@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borang Perakuan Kesihatan & Kebenaran Ibu Bapa</title>
+    <style>
+        /* Tetapan Asas Halaman A4 untuk Cetakan */
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, sans-serif;
+            font-size: 9pt;
+            line-height: 1.4;
+            color: #000;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f0f0;
+            -webkit-print-color-adjust: exact;
+            letter-spacing: 0.01em;
+        }
+
+        /* Butang Cetak - Terapung */
+        .no-print-zone {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .btn-print {
+            padding: 12px 24px;
+            background-color: #1e40af;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 10pt;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-print:hover {
+            background-color: #1e3a8a;
+            transform: scale(1.05);
+        }
+
+        /* Kontena A4 */
+        .container {
+            width: 210mm;
+            height: 296mm; 
+            padding: 1cm 1.5cm;
+            margin: 20px auto;
+            background: white;
+            box-sizing: border-box;
+            position: relative;
+            overflow: hidden; 
+        }
+
+        .page-break {
+            page-break-after: always;
+        }
+
+        /* Header - Berpusat */
+        .header-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .header-text h1 {
+            font-size: 11pt;
+            margin: 4px 0 2px 0;
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+
+        .header-text p {
+            margin: 0;
+            font-size: 9pt;
+            line-height: 1.3;
+        }
+
+        .logo-img {
+            display: block;
+            height: 50px;
+            width: auto;
+            object-fit: contain;
+        }
+
+        .title-box {
+            border-top: 1.5px solid #000;
+            border-bottom: 1.5px solid #000;
+            padding: 6px 0;
+            margin: 10px 0;
+            font-weight: 700;
+            text-align: center;
+            font-size: 10pt;
+            line-height: 1.3;
+            background-color: #f9f9f9;
+        }
+
+        /* Jadual */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 8px;
+        }
+
+        table.bordered td {
+            border: 1px solid #000;
+            padding: 5px 10px;
+            vertical-align: middle;
+        }
+
+        /* Input */
+        input[type="text"] {
+            width: 100%;
+            border: none;
+            border-bottom: 1px dotted #999;
+            font-family: inherit;
+            font-size: 9pt;
+            background: transparent;
+            padding: 1px 0;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-bottom: 1px solid #1e40af;
+        }
+
+        textarea {
+            width: 100%;
+            border: 1px solid #000;
+            font-family: inherit;
+            font-size: 9pt;
+            resize: none;
+            padding: 10px;
+            box-sizing: border-box;
+            margin-top: 5px;
+            line-height: 1.4;
+        }
+
+        /* Checklist */
+        .checklist-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3px 20px;
+            margin: 6px 0;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            font-size: 8.5pt;
+        }
+
+        .box-input {
+            width: 28px;
+            height: 18px;
+            border: 1px solid #000;
+            margin-right: 8px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+        }
+
+        /* Tandatangan */
+        .footer-num {
+            position: absolute;
+            bottom: 0.8cm;
+            right: 1.5cm;
+            font-weight: 700;
+        }
+
+        .signature-row {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            gap: 15px;
+        }
+
+        .sign-box {
+            width: 55%;
+        }
+
+        .school-stamp {
+            border: 1px solid #000;
+            padding: 12px;
+            height: 190px;
+            position: relative;
+            background-color: #fafafa;
+        }
+
+        /* Media Print */
+        @media print {
+            body { background: none; }
+            .container { 
+                margin: 0; 
+                box-shadow: none; 
+                width: 210mm;
+                height: 297mm;
+                padding: 1cm 1.5cm;
+            }
+            input[type="text"] { border-bottom: 1px solid #000; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Butang Cetak Digital -->
+<div class="no-print-zone no-print">
+    <button class="btn-print" onclick="window.print()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+        </svg>
+        CETAK / SIMPAN PDF
+    </button>
+</div>
+
+<!-- MUKA SURAT 1: PERAKUAN KESIHATAN -->
+<div class="container page-break">
+    <div class="header-section">
+        <img src="https://i.postimg.cc/15x9BW1N/logo-korporat-kpm-bm.jpg" alt="Logo KPM" class="logo-img">
+        <div class="header-text">
+            <h1>KEMENTERIAN PENDIDIKAN MALAYSIA</h1>
+            <p>Jabatan Pendidikan Negeri Sarawak</p>
+            <p>Jalan Diplomatik Off Jalan Bako</p>
+            <p>Petra Jaya, 93050 Kuching, Sarawak &nbsp; | &nbsp; Tel: 082-473473 &nbsp; Faks: 082-473668</p>
+        </div>
+    </div>
+
+    <div class="title-box">
+        BORANG PERAKUAN KESIHATAN MURID<br>
+        MENYERTAI AKTIVITI KOKURIKULUM
+    </div>
+
+    <table class="bordered">
+        <tr>
+            <td style="width: 35%; font-weight: 600;">NAMA AKTIVITI</td>
+            <td><input type="text" placeholder="..."></td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">TARIKH DAN TEMPAT PROGRAM</td>
+            <td><input type="text" placeholder="..."></td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">PERINGKAT AKTIVITI</td>
+            <td><input type="text" placeholder="..."></td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">NAMA PENUH MURID</td>
+            <td><input type="text" placeholder="..."></td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">NO. KAD PENGENALAN</td>
+            <td><input type="text" placeholder="..."></td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">JANTINA</td>
+            <td><input type="text" placeholder="..."></td>
+        </tr>
+        <tr>
+            <td style="font-weight: 600;">NO. TELEFON RUMAH / WARIS</td>
+            <td>
+                <div style="display: flex; align-items: center;">
+                    <input type="text" style="width: 80px;">
+                    <span style="margin: 0 8px; font-weight: 600;">HP:</span>
+                    <input type="text" style="flex: 1;">
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <p style="margin: 6px 0;"><strong>REKOD PERUBATAN:</strong></p>
+    <div style="margin-left: 10px; margin-bottom: 8px; border-left: 2px solid #ddd; padding-left: 12px;">
+        <div style="margin-bottom: 4px;">
+            Pernahkah anda menerima imunisasi terhadap Tetanus? (Tandakan) 
+            <span style="margin-left: 15px;"><input type="checkbox"> Ya</span>
+            <span style="margin-left: 15px;"><input type="checkbox"> Tidak</span>
+        </div>
+        <div>
+            Jika Pernah, sila nyatakan tarikh terakhir: <input type="text" style="width: 150px;">
+        </div>
+    </div>
+
+    <p style="font-size: 8.5pt;"><strong>SILA TANDAKAN (/) JIKA "YA" DAN TANDAKAN (X) JIKA "TIDAK":</strong></p>
+
+    <div class="checklist-container">
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Pernah pening / sakit kepala teruk</div>
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Pernah dilakukan pembedahan tubuh</div>
+        
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Pernah bermasalah pernafasan / asma</div>
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Pernah mempunyai sakit sawan</div>
+        
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Alahan pada bisa / ubatan / air laut</div>
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Pernah alami diabetes / darah tinggi</div>
+        
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Pernah alami kecederaan pada tulang</div>
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Pernah mabuk laut / pergerakan</div>
+        
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Pernah alami sakit jantung</div>
+        <div class="checklist-item"><div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div> Pernah alami masalah buah pinggang</div>
+    </div>
+
+    <p style="margin: 6px 0;">
+        <div style="display: flex; align-items: flex-start;">
+            <div class="box-input"><input type="text" style="border:none; text-align:center; width:100%;"></div>
+            <div style="flex: 1; padding-top: 1px;">Pernah anda dalam tempoh satu bulan yang lalu mengalami sebarang penyakit berjangkit atau cirit birit?</div>
+        </div>
+    </p>
+
+    <div style="display: flex; margin: 8px 0; align-items: center; background: #fafafa; padding: 6px; border: 1px solid #eee;">
+        <span style="margin-right: 12px; font-weight: 600;">Darah:</span>
+        <div style="border: 1px solid #ccc; padding: 2px 10px; margin-right: 20px; background: white;">
+            <label style="margin-right: 8px;"><input type="checkbox"> A</label>
+            <label style="margin-right: 8px;"><input type="checkbox"> B</label>
+            <label style="margin-right: 8px;"><input type="checkbox"> AB</label>
+            <label><input type="checkbox"> O</label>
+        </div>
+        <span style="margin-right: 12px; font-weight: 600;">Rhesus:</span>
+        <div style="border: 1px solid #ccc; padding: 2px 10px; background: white;">
+            <label style="margin-right: 10px;"><input type="checkbox"> RH-</label>
+            <label><input type="checkbox"> RH+</label>
+        </div>
+    </div>
+
+    <p style="margin-bottom: 2px;"><strong>SILA BERIKAN MAKLUMAT TERPERINCI JIKA MASALAH KESIHATAN DI ATAS BERKAITAN DENGAN ANDA</strong></p>
+    <p style="font-size: 8.5pt; color: #000; margin: 0; text-align: justify; line-height: 1.3;">Sekiranya anda menjawab Ya pada SEBARANG soalan di atas, sila berikan maklumat terperinci di ruang yang disediakan. Sila nyatakan jika keadaan sekarang atau yang lepas perlu diberi perhatian yang lebih semasa aktiviti berlangsung. Lampiran kertas tambahan sekiranya yang disediakan tidak mencukupi.</p>
+    <textarea rows="4" placeholder="Sila berikan butiran lanjut di sini..."></textarea>
+
+    <div class="footer-num">1</div>
+</div>
+
+<!-- MUKA SURAT 2: AKUAN IBU BAPA -->
+<div class="container">
+    <div style="font-weight: 700; margin-bottom: 20px; font-size: 11pt; text-align: center; letter-spacing: 0.05em;">B. BORANG AKUAN IBU BAPA / PENJAGA</div>
+
+    <div style="text-align: justify; line-height: 2.2; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+        Saya, <input type="text" style="width: 320px; font-weight: bold;"> 
+        No. Kad Pengenalan <input type="text" style="width: 150px; font-weight: bold;"> 
+        Ibu Bapa / Penjaga kepada pelajar yang bernama <input type="text" style="width: 300px; font-weight: bold;"> 
+        dalam Tahun / Tingkatan <input type="text" style="width: 80px; font-weight: bold;"> 
+        yang sedang belajar di sekolah <input type="text" style="width: 350px; font-weight: bold;"> 
+        [Alamat penuh] <input type="text" style="width: 100%; font-weight: bold;">
+        dengan ini mengizinkan anak saya untuk menyertai <input type="text" style="width: 400px; font-weight: bold;">
+        yang diadakan mulai <input type="text" style="width: 100px; font-weight: bold;"> hingga <input type="text" style="width: 100px; font-weight: bold;">
+        di <input type="text" style="width: 320px; font-weight: bold;">.
+    </div>
+
+    <div style="margin-top: 15px; color: #333; font-size: 8.5pt;">
+        <p>2. Saya faham bahawa segala langkah keselamatan telah dan akan diambil oleh pihak penganjur. Walaupun demikian saya mengaku bahawa anak saya perlu mematuhi peraturan dan arahan disepanjang aktiviti dijalankan.</p>
+        <p>3. Saya juga mengizinkan anak saya supaya diberi rawatan / perubatan / pembedahan jika keadaan memerlukan tindakan segera.</p>
+        <p>4. Saya juga dengan ini memberi kebenaran kepada pihak penganjur untuk merakam imej dan/atau suara dan menggunakan karya seni dan/atau karya bertulis anak / jagaan saya untuk kegunaan pendidikan dan laporan.</p>
+    </div>
+
+    <p style="margin-top: 25px; font-weight: 600;">Sekian, Terima Kasih.</p>
+
+    <div class="signature-row">
+        <div class="sign-box">
+            <p>Saya yang benar,</p>
+            <div style="margin-top: 30px; border-bottom: 1px solid #000; width: 200px;"></div>
+            <p style="margin-top: 2px; font-size: 8pt;">Tandatangan Ibu Bapa / Penjaga</p>
+            
+            <table style="margin-top: 10px; border: none;">
+                <tr><td style="width: 130px; border: none; padding: 2px 0; font-weight: 600;">Nama</td><td style="border: none; padding: 2px 0;">: <input type="text" style="width: 180px;"></td></tr>
+                <tr><td style="border: none; padding: 2px 0; font-weight: 600;">No. K/P</td><td style="border: none; padding: 2px 0;">: <input type="text" style="width: 180px;"></td></tr>
+                <tr><td style="border: none; padding: 2px 0; font-weight: 600;">Alamat Rumah</td><td style="border: none; padding: 2px 0;">: <input type="text" style="width: 180px;"></td></tr>
+                <tr><td style="border: none; padding: 2px 0; font-weight: 600;">Tel [Rumah]</td><td style="border: none; padding: 2px 0;">: <input type="text" style="width: 180px;"></td></tr>
+                <tr><td style="border: none; padding: 2px 0; font-weight: 600;">[Pejabat]</td><td style="border: none; padding: 2px 0;">: <input type="text" style="width: 180px;"></td></tr>
+                <tr><td style="border: none; padding: 2px 0; font-weight: 600;">[HP]</td><td style="border: none; padding: 2px 0;">: <input type="text" style="width: 180px;"></td></tr>
+            </table>
+        </div>
+
+        <div class="sign-box" style="width: 42%;">
+            <div class="school-stamp">
+                <p><strong>PENGESAHAN SEKOLAH</strong></p>
+                <div style="margin-top: 45px;">
+                    <p>( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</p>
+                    <p style="font-size: 7.5pt;">Tandatangan Pengetua / Guru Besar</p>
+                </div>
+                <div style="margin-top: 10px; font-size: 8pt;">
+                    Tarikh: <input type="text" style="width: 90px; border-bottom: 1px solid #ccc;">
+                </div>
+                
+                <div style="border: 1px dashed #ccc; width: 90px; height: 45px; position: absolute; bottom: 12px; right: 12px; text-align: center; line-height: 45px; font-size: 7pt; color: #aaa; text-transform: uppercase;">
+                    Cop Sekolah
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-num">2</div>
+</div>
+
+</body>
+</html>
